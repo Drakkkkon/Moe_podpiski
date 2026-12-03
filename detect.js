@@ -13,7 +13,7 @@
   var RE_CUR_NUM = new RegExp('(?:^|[^a-zа-яё])' + CUR_TOK + '\\s?' + NUM, 'gi');
   var STOP_BALANCE = /(остаток|доступно|баланс|balance|available|dostupno|ostatok|лимит)/i;
   var OK_WORDS = /(покупк|оплат|списани|платеж|платёж|снятие|purchase|payment|paid|debit|charged|charge|spent|transaction|oplata|spisanie|pokupka|подписк|subscription|автоплат|recurring)/i;
-  var BAD_WORDS = /(пополнен|зачислен|поступлен|возврат|refund|cashback|кэшбэк|кешбэк|credited|deposit|отмен[ае]н|reversal|заработал)/i;
+  var BAD_WORDS = /(пополнен|зачислен|поступлен|возврат|refund|cashback|кэшбэк|кешбэк|credited|deposit|отмен[ае]н|reversal|заработал|отклонен|отклонён|недостаточно|declined|failed)/i;
 
   function curCode(tok) {
     var t = tok.toLowerCase();
@@ -60,13 +60,13 @@
   function known(text) {
     var low = text.toLowerCase();
     for (var i = 0; i < aliasList.length; i++) {
-      var al = aliasList[i].a, at = low.indexOf(al);
-      if (at < 0) continue;
-      if (al.length <= 4) {   // короткие названия — только отдельным словом
-        var before = low.charAt(at - 1), after = low.charAt(at + al.length);
-        if (/[a-zа-яё0-9]/.test(before) || /[a-zа-яё0-9]/.test(after)) continue;
+      var al = aliasList[i].a;
+      for (var at = low.indexOf(al); at >= 0; at = low.indexOf(al, at + 1)) {
+        // название начинается с начала слова; короткое — только целым словом
+        if (/[a-zа-яё0-9]/.test(low.charAt(at - 1))) continue;
+        if (al.length <= 6 && /[a-zа-яё0-9]/.test(low.charAt(at + al.length))) continue;
+        return aliasList[i].s;
       }
-      return aliasList[i].s;
     }
     return null;
   }
@@ -149,7 +149,7 @@
     return out;
   }
 
-  var API = { find: find, nextFrom: nextFrom, parseNum: parseNum, iso: iso };
+  var API = { match: known, find: find, nextFrom: nextFrom, parseNum: parseNum, iso: iso };
   root.PDDetect = API;
   if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

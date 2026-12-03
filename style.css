@@ -22,7 +22,8 @@ header.top h1{margin:2px 0 0;font-family:Unbounded,Manrope,sans-serif;font-size:
 .list{display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;gap:12px;padding:9px 12px;min-height:56px;border-radius:18px;background:var(--card);cursor:pointer;border:0;width:100%;text-align:left}
 .row.nolink{cursor:default}
-.av{flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-family:Unbounded,Manrope,sans-serif;font-weight:700}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.av{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-family:Unbounded,Manrope,sans-serif;font-weight:700}
 .row .mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .row .nm{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .row .pr{font-family:Unbounded,Manrope,sans-serif;font-weight:500;font-size:13px;white-space:nowrap;text-align:right}
@@ -66,8 +67,8 @@ ol.steps i{flex:none;width:28px;height:28px;border-radius:10px;background:var(--
 .grid .d{height:44px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;font-weight:600}
 .grid .d.past{color:#5D6570}.grid .d.today{background:var(--acc);color:var(--aink);font-weight:800}
 .dots{display:flex;gap:2px;height:6px}.dots i{width:6px;height:6px;border-radius:50%}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.chip{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 2px;border-radius:20px;border:2px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;cursor:pointer;min-height:44px}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 2px;border-radius:20px;border:2px solid var(--line);background:var(--card);font-size:11px;font-weight:700;cursor:pointer;min-height:44px;overflow:hidden;white-space:nowrap}
 .chip.on{border-color:var(--acc)}
 .f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--mute);margin-top:10px}
 .f input,.f select,.f textarea{height:48px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600;color:var(--ink);width:100%}

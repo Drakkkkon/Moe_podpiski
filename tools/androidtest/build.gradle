@@ -1,0 +1,38 @@
+// Только для проверки (тесты и lint). APK для выпуска собирается android/build.sh.
+plugins { id 'com.android.application' version '8.7.3' }
+
+def app = file("$buildDir/app-copy")
+
+android {
+    namespace 'kz.drakkkkon.podpiski'
+    compileSdk 35
+    defaultConfig { applicationId 'kz.drakkkkon.podpiski'; minSdk 26; targetSdk 35; versionCode 10100; versionName '1.1.0' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+    sourceSets.main {
+        manifest.srcFile "$app/AndroidManifest.xml"
+        java.srcDirs = ["$app/src"]
+        res.srcDirs = ["$app/res"]
+        assets.srcDirs = ["$app/assets"]
+    }
+    testOptions { unitTests { includeAndroidResources = true } }
+    lint { abortOnError false; textReport true; textOutput file("$buildDir/lint.txt") }
+}
+
+tasks.register('copyApp', Exec) {
+    commandLine 'sh', file('copy-app.sh').path, app.path
+}
+preBuild.dependsOn 'copyApp'
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+
+tasks.withType(Test).configureEach {
+    maxHeapSize = '2g'
+    def jars = System.getenv('ROBOLECTRIC_JARS')
+    if (jars) { systemProperty 'robolectric.offline', 'true'; systemProperty 'robolectric.dependency.dir', jars }
+    systemProperty 'shots', System.getenv('SHOTS') ?: ''
+    systemProperty 'icons', System.getenv('ICONS') ?: ''
+    testLogging { events 'passed', 'failed'; exceptionFormat 'full' }
+}

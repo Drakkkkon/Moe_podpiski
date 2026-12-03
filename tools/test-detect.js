@@ -35,3 +35,6 @@ assert(gym&&gym.price===12000&&gym.count===3,'Неизвестный серви�
 assert(!r.some(x=>/magnum/i.test(x.name)),'разовые покупки в магазине не попали');
 assert(D.nextFrom('2026-01-31','month',T(2026,2,10))==='2026-02-28','31 января → 28 февраля');
 assert(D.parseNum('4 490,00')===4490&&D.parseNum('1,234.50')===1234.5&&D.parseNum('1.234,50')===1234.5&&D.parseNum('2290.00')===2290,'разбор чисел');
+assert(D.match('NETFLIX.COM').id==='netflix'&&D.match('APPLE.COM/BILL').id==='apple','каталог: Netflix и Apple');
+assert(!D.match('climax.com')&&!D.match('Activation fee'),'короткие названия не находятся внутри слов');
+assert(D.find([{t:'Отклонено: недостаточно средств 4 490 ₸ NETFLIX.COM',d:T(2026,11,13)}]).length===0,'отклонённый платёж не считается');

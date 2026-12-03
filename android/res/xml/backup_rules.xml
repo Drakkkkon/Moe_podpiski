@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- сохранённые уведомления банка не уходят в резервную копию Google -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="podpiski.xml" />
+</full-backup-content>

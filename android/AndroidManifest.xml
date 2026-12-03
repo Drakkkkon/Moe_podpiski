@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kz.drakkkkon.podpiski"
-    android:versionCode="10000" android:versionName="1.0.0">
+    android:versionCode="10100" android:versionName="1.1.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_SMS" />
-    <application android:label="Мое_подписки" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="true">
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <application android:label="Мое_подписки" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="true" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
             android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density">
             <intent-filter>

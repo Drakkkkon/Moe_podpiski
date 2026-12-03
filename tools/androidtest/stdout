@@ -1,0 +1,177 @@
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/EditScreen.java:243: Warning: Implicitly using the default locale is a common source of bugs: Use toUpperCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                .set("letter", service != null ? service.letter : name.trim().substring(0, name.trim().offsetByCodePoints(0, 1)).toUpperCase())
+                                                                                                                                 ~~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/ScanScreen.java:276: Warning: Implicitly using the default locale is a common source of bugs: Use toUpperCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                .set("letter", c == null ? f.name.substring(0, 1).toUpperCase() : c.letter);
+                                                                  ~~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Screen.java:101: Warning: Implicitly using the default locale is a common source of bugs: Use toUpperCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String letter = c != null ? c.letter : s.name().isEmpty() ? "?" : s.name().substring(0, s.name().offsetByCodePoints(0, 1)).toUpperCase();
+                                                                                                                                   ~~~~~~~~~~~
+
+   Explanation for issues of type "DefaultLocale":
+   Calling String#toLowerCase() or #toUpperCase() without specifying an
+   explicit locale is a common source of bugs. The reason for that is that
+   those methods will use the current locale on the user's device, and even
+   though the code appears to work correctly when you are developing the app,
+   it will fail in some locales. For example, in the Turkish locale, the
+   uppercase replacement for i is not I.
+
+   If you want the methods to just perform ASCII replacement, for example to
+   convert an enum name, call String#toUpperCase(Locale.ROOT) instead. If you
+   really want to use the current locale, call
+   String#toUpperCase(Locale.getDefault()) instead.
+
+   https://developer.android.com/reference/java/util/Locale.html#default_locale
+
+/home/claude/moe_podpiski/tools/androidtest/build.gradle:2: Warning: A newer version of com.android.application than 8.7.3 is available: 9.5.3 [AndroidGradlePluginVersion]
+plugins { id 'com.android.application' version '8.7.3' }
+                                               ~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/AndroidManifest.xml:4: Warning: This minSdkVersion value (26) is not used; it is always overridden by the value specified in the Gradle build script (26) [GradleOverrides]
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/AndroidManifest.xml:4: Warning: This targetSdkVersion value (35) is not used; it is always overridden by the value specified in the Gradle build script (35) [GradleOverrides]
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleOverrides":
+   The value of (for example) minSdkVersion is only used if it is not
+   specified in the build.gradle build scripts. When specified in the Gradle
+   build scripts, the manifest value is ignored and can be misleading, so
+   should be removed to avoid ambiguity.
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/AndroidManifest.xml:9: Warning: Expecting android:screenOrientation="unspecified" or "fullSensor" for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices [LockedOrientationActivity]
+            android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "LockedOrientationActivity":
+   The <activity> element should not be locked to any orientation so that
+   users can take advantage of the multi-window environments and larger
+   screens available on Android. To fix the issue, consider declaring the
+   corresponding activity element with `screenOrientation="unspecified"`or
+   fullSensor attribute.
+
+   https://developer.android.com/topic/arc/window-management
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/AndroidManifest.xml:9: Warning: Should not restrict activity to fixed orientation. This may not be suitable for different form factors, causing the app to be letterboxed. [DiscouragedApi]
+            android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DiscouragedApi":
+   Discouraged APIs are allowed and are not deprecated, but they may be unfit
+   for common use (e.g. due to slow performance or subtle behavior).
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/AndroidManifest.xml:6: Error: Permission exists without corresponding hardware <uses-feature android:name="android.hardware.telephony" required="false"> tag [PermissionImpliesUnsupportedChromeOsHardware]
+    <uses-permission android:name="android.permission.READ_SMS" />
+     ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PermissionImpliesUnsupportedChromeOsHardware":
+   The <uses-permission> element should not require a permission that implies
+   an unsupported large screen hardware feature. Google Play assumes that
+   certain hardware related permissions indicate that the underlying hardware
+   features are required by default. To fix the issue, consider declaring the
+   corresponding <uses-feature> element with required="false" attribute.
+
+   https://developer.android.com/topic/arc/manifest.html#implied-features
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:70: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                Matrix m = new Matrix();
+                           ~~~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:116: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            clip.addRoundRect(new RectF(0, 0, w, h), h / 2, h / 2, Path.Direction.CW);
+                              ~~~~~~~~~~~~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:153: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path path = new Path();
+                        ~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:157: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            PathMeasure m = new PathMeasure(path, false);
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:158: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path part = new Path();
+                        ~~~~~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:201: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            sweep.setShader(new SweepGradient(cx, cy, 0x00c8f169, 0xaac8f169));
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DrawAllocation":
+   You should avoid allocating objects during a drawing or layout operation.
+   These are called frequently, so a smooth UI can be interrupted by garbage
+   collection pauses caused by the object allocations.
+
+   The way this is generally handled is to allocate the needed objects up
+   front and to reuse them for each drawing operation.
+
+   Some methods allocate memory on your behalf (such as Bitmap.create), and
+   these should be handled in the same way.
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/res/drawable/ic_ext.xml:1: Warning: The resource R.drawable.ic_ext appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+^
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+
+   Explanation for issues of type "IconLauncherShape":
+   According to the Android Design Guide
+   (https://d.android.com/r/studio-ui/designer/material/iconography) your
+   launcher icons should "use a distinct silhouette", a "three-dimensional,
+   front view, with a slight perspective as if viewed from above, so that
+   users perceive some depth."
+
+   The unique silhouette implies that your launcher icon should not be a
+   filled square.
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:26: Warning: Custom view Avatar is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+    public static final class Avatar extends View {
+                              ~~~~~~
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Views.java:87: Warning: Custom view Bar is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+    public static final class Bar extends View {
+                              ~~~
+
+   Explanation for issues of type "ViewConstructor":
+   Some layout tools (such as the Android layout editor) need to find a
+   constructor with one of the following signatures:
+   * View(Context context)
+   * View(Context context, AttributeSet attrs)
+   * View(Context context, AttributeSet attrs, int defStyle)
+
+   If your custom view needs to perform initialization which does not apply
+   when used in a layout editor, you can surround the given code with a check
+   to see if View#isInEditMode() is false, since that method will return false
+   at runtime but true within a user interface editor.
+
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/CalendarScreen.java:128: Warning: onTouch lambda should call View#performClick when a click is detected [ClickableViewAccessibility]
+        v.setOnTouchListener((x, e) -> {
+                             ^
+/home/claude/moe_podpiski/tools/androidtest/build/app-copy/src/kz/drakkkkon/podpiski/ui/Ui.java:131: Warning: onTouch lambda should call View#performClick when a click is detected [ClickableViewAccessibility]
+        v.setOnTouchListener((x, e) -> {
+                             ^
+
+   Explanation for issues of type "ClickableViewAccessibility":
+   If a View that overrides onTouchEvent or uses an OnTouchListener does not
+   also implement performClick and call it when clicks are detected, the View
+   may not handle accessibility actions properly. Logic handling the click
+   actions should ideally be placed in View#performClick as some accessibility
+   services invoke performClick when a click action should occur.
+
+1 errors, 20 warnings

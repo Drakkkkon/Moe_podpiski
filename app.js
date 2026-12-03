@@ -1,7 +1,7 @@
 /* Мое_подписки: учёт ежемесячных подписок, автопоиск по SMS и аккаунт Firebase (общий для сайтов Drakkkkon) */
 (function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var KEY = 'podpiski.v1';
   var D = window.PDDetect, CAT = window.PD_CATALOG || [];
   var native = window.SubsApp || null;                 // мост Android (есть только в приложении)
@@ -52,7 +52,22 @@
   function dmyy(iso) { return dmy(iso) + ' ' + iso.slice(0, 4); }
   function daysTo(iso) { var a = iso.split('-').map(Number), t = new Date(); return Math.round((new Date(a[0], a[1] - 1, a[2]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 86400000); }
   function whenText(iso) { var n = daysTo(iso); return n === 0 ? 'сегодня' : n === 1 ? 'завтра' : n > 1 && n <= 7 ? 'через ' + n + ' дн.' : ''; }
-  function avatar(x, s) { return '<span class="av" aria-hidden="true" style="width:' + s + 'px;height:' + s + 'px;border-radius:' + Math.round(s * .33) + 'px;background:' + esc(x.color || colorFor(x.name)) + ';font-size:' + Math.round(s * .4) + 'px">' + esc(x.letter || x.name.charAt(0).toUpperCase()) + '</span>'; }
+  function service(x) { return CAT.filter(function (c) { return c.id === x.catalogId; })[0] || D.match(String(x.name || '')); }
+  /* картинка: выбранная в приложении → из каталога → значок сайта; пока не загрузилась, видна буква */
+  function picture(x) {
+    var c = service(x), own = String(x.icon || '');
+    if (/^https:\/\//i.test(own)) return safeUrl(own);
+    if (c && c.icon) return c.icon;
+    var link = safeUrl(x.cancel), domain = c ? c.domain : link.replace(/^https?:\/\/(www\.)?/i, '').split(/[\/?#]/)[0];
+    return domain ? 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(domain) : '';
+  }
+  function avatar(x, s) {
+    var url = picture(x);
+    return '<span class="av" aria-hidden="true" style="width:' + s + 'px;height:' + s + 'px;border-radius:' + Math.round(s * .33) + 'px;background:' + esc(x.color || colorFor(x.name)) + ';font-size:' + Math.round(s * .4) + 'px">' + esc(x.letter || x.name.charAt(0).toUpperCase()) +
+      (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '</span>';
+  }
+  /* ссылка отмены: своя, а если пусто — из каталога */
+  function cancelUrl(x) { var c = service(x); return safeUrl(x.cancel) || safeUrl(c && c.cancel); }
 
   // ---------- состояние экрана ----------
   var V = { name: 'home' }, stack = [], root = document.getElementById('app'), toastTimer = 0;
@@ -99,7 +114,7 @@
   // ---------- карточка подписки ----------
   function viewDetail() {
     var x = byId(V.id); if (!x) return viewHome();
-    var n = nextOf(x), url = safeUrl(x.cancel), host = url ? url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '';
+    var n = nextOf(x), url = cancelUrl(x), host = url ? url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '';
     var h = '<div class="back"><button class="ibtn" data-a="back" aria-label="Назад">' + ic('back') + '</button><span class="t">Подписка</span><span style="width:46px"></span></div><div class="scroll">';
     h += '<div class="center">' + avatar(x, 76) + '<h1>' + esc(x.name) + '</h1><div class="pill"><b>' + fmt(x.price, x.currency) + '</b> ' + (x.period === 'year' ? 'в год' : 'в месяц') + '</div></div>';
     h += '<div class="tiles">' + tile('cal', x.cancelled ? 'Отменена' : 'Следующее списание', x.cancelled ? dmyy(x.cancelled) : dmyy(n)) + tile('card', 'Оплата', esc(x.pay || 'Карта')) +
@@ -147,10 +162,10 @@
   // ---------- добавление и правка ----------
   function viewAdd() {
     var f = V.form = V.form || { cat: null, name: '', price: '', currency: 'KZT', period: 'month', anchor: '', start: '', pay: '', cancel: '' };
-    var top = ['netflix', 'spotify', 'youtube', 'icloud', 'telegram', 'yandexplus', 'chatgpt', 'ms365'].map(function (id) { return CAT.filter(function (c) { return c.id === id; })[0]; }).filter(Boolean);
+    var top = CAT.filter(function (c) { return c.popular; }).sort(function (a, b) { return a.popular - b.popular; });
     var h = '<header class="top"><div><div class="sub">' + (V.editId ? 'Изменить' : 'Вручную') + '</div><h1>' + (V.editId ? 'Подписка' : 'Новая подписка') + '</h1></div></header><div class="scroll">';
     if (!V.editId) {
-      h += '<div class="chips">' + top.map(function (c) { return '<button class="chip' + (f.cat === c.id ? ' on' : '') + '" data-a="chip" data-id="' + c.id + '"><span class="av" aria-hidden="true" style="width:38px;height:38px;border-radius:12px;background:' + c.color + ';font-size:15px">' + esc(c.letter) + '</span><span>' + esc(c.name.split(' ')[0]) + '</span></button>'; }).join('') + '</div>';
+      h += '<div class="chips">' + top.map(function (c) { return '<button class="chip' + (f.cat === c.id ? ' on' : '') + '" data-a="chip" data-id="' + c.id + '">' + avatar({ name: c.name, catalogId: c.id, color: c.color, letter: c.letter }, 38) + '<span>' + esc(c.name.split(' ')[0]) + '</span></button>'; }).join('') + '</div>';
     }
     h += field('name', 'Название', f.name, 'text', 'Например, Netflix') +
       '<div class="f2"><label class="f">Цена<input id="f-price" inputmode="decimal" value="' + esc(f.price) + '" placeholder="2 290"></label><label class="f">Валюта<select id="f-currency">' + Object.keys(SYM).map(function (c) { return '<option value="' + c + '"' + (c === f.currency ? ' selected' : '') + '>' + SYM[c] + ' ' + c + '</option>'; }).join('') + '</select></label></div>' +
@@ -166,13 +181,21 @@
     V.form = f; return f;
   }
   function saveForm() {
-    var f = readForm(), price = D.parseNum(String(f.price).replace(',', '.')), cat = CAT.filter(function (c) { return c.id === f.cat; })[0];
+    var f = readForm(), price = D.parseNum(String(f.price)), picked = CAT.filter(function (c) { return c.id === f.cat; })[0];
+    var cat = picked && picked.name.toLowerCase() === f.name.trim().toLowerCase() ? picked : D.match(f.name);
     if (!f.name.trim()) return toast('Введите название');
     if (!price || price <= 0) return toast('Введите цену');
     if (!f.anchor) return toast('Укажите дату следующего списания');
     var x = V.editId ? byId(V.editId) : { id: uid(), source: 'manual' };
-    Object.assign(x, { name: f.name.trim(), price: price, currency: f.currency, period: f.period, anchor: f.anchor, start: f.start || x.start || '', pay: f.pay.trim(), cancel: safeUrl(f.cancel), u: Date.now() });
-    if (cat && !V.editId) { x.catalogId = cat.id; x.color = cat.color; x.letter = cat.letter; x.note = cat.note || ''; }
+    if (!x) return tab('home');
+    // если дату не меняли, сохраняем прежнюю точку отсчёта (31-е число не превращается в 28-е)
+    var anchor = V.editId && x.anchor && f.anchor === V.shown && f.period === x.period ? x.anchor : f.anchor;
+    var renamed = x.name && x.name !== f.name.trim(), link = safeUrl(f.cancel);
+    var old = renamed ? CAT.filter(function (c) { return c.id === x.catalogId; })[0] : null;
+    if (old && link === old.cancel) link = '';
+    Object.assign(x, { name: f.name.trim(), price: price, currency: f.currency, period: f.period, anchor: anchor, start: f.start || x.start || '', pay: f.pay.trim(), cancel: link || safeUrl(cat && cat.cancel), u: Date.now() });
+    if (cat) { x.catalogId = cat.id; x.color = cat.color; x.letter = cat.letter; x.note = cat.note || ''; }
+    else if (renamed) { delete x.catalogId; delete x.letter; delete x.color; x.note = ''; }
     if (!x.color) x.color = colorFor(x.name);
     if (!V.editId) S.subs.push(x);
     delete S.del[x.id]; save(); toast('Сохранено'); stack = []; V = { name: 'detail', id: x.id }; render();
@@ -189,7 +212,7 @@
       h += '<div class="list">' + sc.found.map(function (c, i) {
         var per = c.period === 'year' ? 'в год' : 'в месяц';
         return '<label class="chk"><input type="checkbox" data-a="pick" data-i="' + i + '"' + (c.sel ? ' checked' : '') + (c.exists ? ' disabled' : '') + '>' + avatar(c, 42) + '<span class="mid"><span class="nm" style="font-weight:700;font-size:15px">' + esc(c.name) + '</span><span class="dim">с ' + dmyy(c.start) + ' · ' + c.count + ' ' + plural(c.count, 'списание', 'списания', 'списаний') + '</span>' +
-          '<span>' + (c.exists ? '<span class="badge m">уже в списке</span>' : c.confidence === 'high' ? '<span class="badge g">точно подписка</span>' : '<span class="badge m">похоже на подписку</span>') + '</span></span><span class="pr" style="font-family:Unbounded,sans-serif;font-size:13px;text-align:right">' + fmt(c.price, c.currency) + '<small style="display:block;color:var(--mute);font-family:Manrope,sans-serif;font-size:11px">' + per + '</small></span></label>';
+          '<span>' + (c.exists ? '<span class="badge m">уже в списке</span>' : c.cancelledAt ? '<span class="badge m">' + (c.lastCharge > c.cancelledAt ? 'списали после отмены!' : 'раньше отменяли') + '</span>' : c.confidence === 'high' ? '<span class="badge g">точно подписка</span>' : '<span class="badge m">похоже на подписку</span>') + '</span></span><span class="pr" style="font-family:Unbounded,sans-serif;font-size:13px;text-align:right">' + fmt(c.price, c.currency) + '<small style="display:block;color:var(--mute);font-family:Manrope,sans-serif;font-size:11px">' + per + '</small></span></label>';
       }).join('') + '</div><div class="acts"><button class="btn" data-a="scanAdd"' + (sel ? '' : ' disabled') + '>Добавить выбранные (' + sel + ')</button><button class="btn o" data-a="scanReset">Искать заново</button></div>';
       return h + '</div>';
     }
@@ -206,8 +229,10 @@
   function finish(msgs, label) {
     var found = D.find(msgs, { base: 'KZT' });
     found.forEach(function (c) {
-      c.exists = active().some(function (x) { return (c.catalogId && x.catalogId === c.catalogId) || x.name.toLowerCase() === c.name.toLowerCase(); });
-      c.sel = !c.exists && (c.confidence === 'high' || !!c.catalogId);
+      var same = S.subs.filter(function (x) { return (c.catalogId && x.catalogId === c.catalogId) || x.name.toLowerCase() === c.name.toLowerCase(); });
+      c.exists = same.some(function (x) { return !x.cancelled; });
+      c.cancelledAt = same.map(function (x) { return x.cancelled || ''; }).sort().pop() || '';
+      c.sel = !c.exists && !c.cancelledAt && (c.confidence === 'high' || !!c.catalogId);
     });
     V.sc = { found: found, msgCount: msgs.length, label: label }; render();
   }
@@ -248,7 +273,7 @@
   var A = {
     tab: function (el) { tab(el.dataset.v); },
     open: function (el) { go('detail', { id: el.dataset.id }); },
-    back: back,
+    back: function () { if (!back()) tab('home'); },
     scan: function () { go('scan'); },
     settings: function () { go('settings'); },
     account: function () { if (window.MMAccount) MMAccount.open(); else toast('Аккаунт не загрузился — проверьте интернет'); },
@@ -257,7 +282,7 @@
       if (!c) return; f.cat = c.id; f.name = c.name; f.cancel = c.cancel || ''; V._same = true; render();
     },
     saveForm: saveForm,
-    edit: function (el) { var x = byId(el.dataset.id); go('add', { editId: x.id, form: { cat: x.catalogId || null, name: x.name, price: String(x.price), currency: x.currency, period: x.period, anchor: nextOf(x), start: x.start || '', pay: x.pay || '', cancel: x.cancel || '' } }); },
+    edit: function (el) { var x = byId(el.dataset.id); go('add', { editId: x.id, shown: nextOf(x), form: { cat: x.catalogId || null, name: x.name, price: String(x.price), currency: x.currency, period: x.period, anchor: nextOf(x), start: x.start || '', pay: x.pay || '', cancel: x.cancel || '' } }); },
     cancelled: function (el) { var x = byId(el.dataset.id); x.cancelled = todayISO(); x.u = Date.now(); save(); toast('Отмечено как отменённая'); V._same = true; render(); },
     restore: function (el) { var x = byId(el.dataset.id); delete x.cancelled; x.u = Date.now(); save(); render(); },
     remove: function (el) {
@@ -299,6 +324,10 @@
       S.ru = Date.now(); save(); toast('Курсы сохранены');
     }
   };
+  // картинка не загрузилась или это пустой значок 16×16 — остаётся буква
+  function dropBad(e) { var el = e.target; if (el.tagName === 'IMG' && el.parentNode.classList.contains('av') && (e.type === 'error' || el.naturalWidth < 32)) el.remove(); }
+  document.addEventListener('error', dropBad, true);
+  document.addEventListener('load', dropBad, true);
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-a]'); if (!el || el.tagName === 'INPUT' && el.type === 'checkbox') return;
     if (A[el.dataset.a]) { e.preventDefault(); A[el.dataset.a](el); }

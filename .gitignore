@@ -1,0 +1,6 @@
+# ключ подписи и пароли на GitHub не хранятся
+*.jks
+*.keystore
+pass.txt
+out/
+shots/
